@@ -1,0 +1,54 @@
+using System;
+using System.Text;
+
+namespace Module11
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Write("Enter the file path: ");
+            string path = Console.ReadLine();
+
+            if (!File.Exists(path))
+            {
+                Console.WriteLine("The file does not exist!");
+                return;
+            }
+
+            Console.Write("Enter the word to find: ");
+            string find = Console.ReadLine();
+
+            Console.Write("Enter word to replace: ");
+            string replace = Console.ReadLine();
+
+            string newPath = "result.txt";
+            int count = 0;
+
+            using (FileStream readStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                using (StreamReader reader = new StreamReader(readStream, Encoding.Default))
+                {
+                    using (FileStream writeStream = new FileStream(newPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                    {
+                        using (StreamWriter writer = new StreamWriter(writeStream, Encoding.Default))
+                        {
+                            while (!reader.EndOfStream)
+                            {
+                                string line = reader.ReadLine();
+                                int foundInLine = line.Split(find).Length - 1;
+                                count += foundInLine;
+                                string newLine = line.Replace(find, replace);
+                                writer.WriteLine(newLine);
+                            }
+                        }
+                    }
+                }
+            }
+
+            
+            Console.WriteLine("Replacements were made: " + count);
+            Console.WriteLine("New file was saved as: " + newPath);
+        }
+    }
+}
